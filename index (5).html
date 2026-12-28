@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who Cleaned the Water?</title>
+<meta name="claude:search" content="A short doodle-style tapping game about pharmaceutical effluent and constructed wetlands. Players catch cartoon antibiotic pills, watch the water clear and earn a detective badge.">
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#eef9fb;--ink:#17324d;--lilac:#ddd3ff;--peach:#ffd6c2;--mint:#c6f1dc;--butter:#fff0ad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#10202e;--ink:#eef9fb;--lilac:#4a3f78;--peach:#7a4633;--mint:#245b45;--butter:#665718}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#10202e;--ink:#eef9fb;--lilac:#4a3f78;--peach:#7a4633;--mint:#245b45;--butter:#665718}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:20px/1.3 "Patrick Hand","Comic Sans MS",cursive;text-align:center}
+main{max-width:440px;margin:auto;padding:14px 16px 30px}
+h1,h2{font-family:"Gochi Hand","Comic Sans MS",cursive;font-weight:400;line-height:1.05;margin:8px 0}h1{font-size:46px}h2{font-size:34px}
+.box,.go{border:3px solid var(--ink);border-radius:22px 10px 24px 12px;box-shadow:4px 4px 0 var(--ink);padding:10px;margin:0 0 12px;background:var(--mint);color:var(--ink)}
+.go{display:block;width:100%;font:inherit;font-size:25px;background:var(--butter);cursor:pointer}
+.pond{position:relative;height:370px;border:4px solid var(--ink);border-radius:36px;overflow:hidden;background:#8a7a3c;transition:background .4s;margin-bottom:10px}
+.pill{position:absolute;width:78px;height:92px;border:0;background:none;padding:0;cursor:pointer;animation:swim 1.7s ease-in-out infinite alternate}
+.pill svg{width:100%;height:100%}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.team div{font-size:17px;padding:6px 2px;background:var(--lilac)}.team div:nth-child(2){background:var(--peach)}.team div:nth-child(3){background:var(--mint)}.team div:nth-child(4){background:var(--butter)}
+.team b{display:block;font-size:30px;font-weight:400}
+.hit{animation:hop .5s}
+.badge{background:var(--butter);border-width:6px;border-style:double;padding:18px}
+.big{font-size:64px;animation:hop 1.4s infinite}
+.drop{position:fixed;top:-40px;font-size:26px;pointer-events:none;animation:fall 2.2s ease-in both}
+@keyframes swim{to{transform:translate(10px,-16px) rotate(12deg)}}
+@keyframes hop{50%{transform:translateY(-10px) scale(1.1)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app" aria-live="polite"></main>
+<script>
+const app=document.getElementById('app');
+/* cartoon mascots */
+const pill=(name,c)=>`<svg viewBox="0 0 78 92" aria-hidden="true"><path d="M22 70l-8 16M56 70l8 16" stroke="#17324d" stroke-width="5" stroke-linecap="round"/><rect x="11" y="4" width="56" height="72" rx="28" fill="#fff" stroke="#17324d" stroke-width="4"/><path d="M11 42h56v6a28 28 0 0 1-56 0z" fill="${c}" stroke="#17324d" stroke-width="4"/><circle cx="29" cy="24" r="5" fill="#17324d"/><circle cx="49" cy="24" r="5" fill="#17324d"/><path d="M31 34q8 7 16 0" fill="none" stroke="#17324d" stroke-width="3"/><text x="39" y="63" text-anchor="middle" font-size="17" fill="#17324d">${name}</text></svg>`;
+const bacto=`<svg viewBox="0 0 80 60" width="90" aria-hidden="true"><rect x="5" y="5" width="70" height="50" rx="25" fill="#8fd978" stroke="#17324d" stroke-width="4"/><circle cx="29" cy="27" r="5" fill="#17324d"/><circle cx="51" cy="27" r="5" fill="#17324d"/><path d="M30 39q10 9 20 0" fill="none" stroke="#17324d" stroke-width="4"/></svg>`;
+const team=[['🌾','Typha'],['🎋','Phrag'],['🦠','Microbes'],['🪨','Gravel']];
+const names=[['AMC','#ff9db4'],['SXT','#8bd8f0'],['CIP','#ffd447'],['TE','#c3a6ff'],['CAZ','#8fd978']];
+const spots=[[4,3],[40,8],[73,2],[14,35],[55,32],[76,51],[4,67],[38,58],[62,73],[30,27]];
+const go=(n,t)=>`<button class="go" data-go="${n}">${t}</button>`;
+const screens=[
+()=>`<h1>Who cleaned the water?</h1><div class="pond" style="height:230px">${names.slice(0,3).map((p,i)=>`<span class="pill" style="left:${8+i*32}%;top:${40+i%2*60}px;animation-delay:-${i*.5}s">${pill(...p)}</span>`).join('')}</div><div class="box">Antibiotics <b>save lives</b>. But leftovers in <b>pharmaceutical effluent</b> don’t belong in water.</div>${go(1,'🚨 Catch the runaways!')}`,
+()=>`<h2 id="left">10 runaways left!</h2><div class="pond" id="pond">${spots.map(([x,y],i)=>`<button class="pill" data-pill aria-label="Catch ${names[i%5][0]}" style="left:${x}%;top:${y}%;animation-delay:-${i*.3}s">${pill(...names[i%5])}</button>`).join('')}</div><p id="msg" style="margin:4px 0 10px">Tap to send in the cleanup crew!</p><div class="team">${team.map(([e,n])=>`<div class="box"><b>${e}</b>${n}</div>`).join('')}</div>`,
+()=>`<h2>Who cleaned the water?</h2>${bacto}<h1>The whole team! 🎉</h1><div class="box">🌾🎋 Plants support the cleanup<br>🦠 Microbes break things down<br>🪨 Gravel traps and hosts microbes</div>${go(3,'🏅 Claim my badge')}`,
+()=>`<div class="box badge"><div class="big">🏅</div><h2>Official Water Detective</h2>${bacto}<p><b>Case closed: teamwork!</b><br>I caught 10 runaway antibiotics.</p></div><p>📸 Screenshot it and show us at the poster!</p>${go(4,'🔍 Behind the case')}${go(0,'Play again')}`,
+()=>`<h2>Behind the case</h2><div class="box">💊 Use antibiotics as prescribed. Don’t share or flush them.</div><div class="box" style="background:var(--lilac)">💻 We also used docking to see how these drugs may fit bacterial proteins.</div><div class="box" style="background:var(--peach)">🚰 SDG 6.3: less pollution, safer water.</div><p>This game is a cartoon, not our results. Ask us at the poster!</p>${go(3,'Back to my badge')}`];
+let left=10;
+function party(){for(let i=0;i<30;i++){const e=document.createElement('b');e.className='drop';e.textContent=['💧','🎉','✨','🌿'][i%4];e.style.left=Math.random()*92+'vw';e.style.animationDelay=Math.random()+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}}
+function show(n){left=10;app.innerHTML=screens[n]();window.scrollTo(0,0);if(n===2)party()}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.go!==undefined)return show(+b.dataset.go);
+if(!('pill'in b.dataset))return;
+b.remove();left--;const i=(9-left)%4,card=app.querySelectorAll('.team div')[i],pond=document.getElementById('pond');
+card.classList.remove('hit');void card.offsetWidth;card.classList.add('hit');
+document.getElementById('msg').textContent=team[i][0]+' '+team[i][1]+' to the rescue!';
+document.getElementById('left').textContent=left?left+' runaways left!':'Water looks happier!';
+pond.style.background=`color-mix(in srgb,#8a7a3c ${left*10}%,#6fd3f5)`;
+if(!left){const p=pond;setTimeout(()=>{if(p.isConnected)show(2)},1100)}});
+show(0);
+</script></body></html>
